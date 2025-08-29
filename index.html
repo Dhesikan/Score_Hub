@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Score Hub</title>
+    <link rel="icon" href="Black And White Illustrative Cricket Club Logo.png" sizes="32x32">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .score-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .team-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .overs {
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .score-main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .wickets {
+            font-size: 1.3rem;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .scoring-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .scoring-button {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 12px;
+            padding: 18px 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            min-height: 90px;
+        }
+
+        .scoring-button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .scoring-button:active {
+            transform: translateY(1px);
+        }
+
+        .button-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .zero-button {
+            background: linear-gradient(135deg, #607D8B, #455A64);
+        }
+
+        .run-button {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+        }
+
+        .four-button {
+            background: linear-gradient(135deg, #2196F3, #0D47A1);
+        }
+
+        .six-button {
+            background: linear-gradient(135deg, #9C27B0, #4A148C);
+        }
+
+        .wicket-button {
+            background: linear-gradient(135deg, #F44336, #B71C1C);
+        }
+
+        .wide-button {
+            background: linear-gradient(135deg, #FF9800, #E65100);
+        }
+
+        .reset-button {
+            background: linear-gradient(135deg, #607D8B, #263238);
+            width: 100%;
+            margin-top: 10px;
+            padding: 15px;
+            grid-column: span 3;
+        }
+
+        .animation-area {
+            height: 120px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ball {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #ffce40, #ff9800);
+            border-radius: 50%;
+            bottom: 10px;
+            left: 10px;
+            display: none;
+        }
+
+        .score-history {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .score-history h2 {
+            margin-bottom: 12px;
+            text-align: center;
+            font-size: 1.3rem;
+        }
+
+        .balls-container {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #ballsList {
+            list-style-type: none;
+            display: flex;
+            gap: 8px;
+            min-width: min-content;
+            padding: 5px;
+        }
+
+        #ballsList li {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 18px;
+            font-weight: bold;
+            font-size: 1rem;
+            min-width: 40px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .over-separator {
+            background: transparent !important;
+            font-weight: bold;
+            font-size: 1.2rem !important;
+        }
+
+        .four-animation {
+            color: #2196F3;
+            animation: scoreAnimation 1.5s ease;
+        }
+
+        .six-animation {
+            color: #9C27B0;
+            animation: scoreAnimation 1.5s ease;
+        }
+
+        .wicket-animation {
+            color: #F44336;
+            animation: wicketAnimation 2s ease;
+        }
+
+        .animation-text {
+            font-size: 2rem;
+            font-weight: bold;
+            display: none;
+            position: absolute;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes scoreAnimation {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes wicketAnimation {
+            0% {
+                transform: rotate(0);
+            }
+
+            25% {
+                transform: rotate(-15deg);
+            }
+
+            50% {
+                transform: rotate(15deg);
+            }
+
+            75% {
+                transform: rotate(-10deg);
+            }
+
+            100% {
+                transform: rotate(0);
+            }
+        }
+
+        @keyframes ballAnimation {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            25% {
+                transform: translate(80px, -60px) scale(1.2);
+            }
+
+            50% {
+                transform: translate(160px, 0) scale(1);
+            }
+
+            75% {
+                transform: translate(240px, -60px) scale(1.2);
+            }
+
+            100% {
+                transform: translate(320px, 0) scale(1);
+            }
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes dotBallAnimation {
+            0% {
+                transform: scale(1);
+            }
+
+            25% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            75% {
+                transform: scale(0.9);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Landscape orientation optimization */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+
+            .score-display,
+            .animation-area,
+            .score-history {
+                grid-column: 1;
+            }
+
+            .scoring-buttons {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+
+            .reset-button {
+                grid-column: 2;
+            }
+        }
+
+        /* Larger phones */
+        @media (min-width: 400px) {
+            .scoring-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .reset-button {
+                grid-column: span 3;
+            }
+        }
+
+        /* Scrollbar styling */
+        .balls-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .balls-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .balls-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .balls-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .s {
+            color: #fe7607;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="s"> SCORE</span> HUB</h1>
+            <!-- <p>Track your cricket match scores</p> -->
+        </header>
+
+        <div class="score-display">
+            <div class="score-header">
+                <div class="team-name">Nee Eri Aadu Kabila!</div>
+                <div class="overs">Overs: <span id="overs">0.0</span></div>
+            </div>
+            <div class="score-main">
+                <span id="runs">0</span>/<span id="wickets">0</span>
+            </div>
+            <div class="wickets">Wickets</div>
+        </div>
+
+        <div class="animation-area">
+            <div class="ball" id="ball"></div>
+            <div class="animation-text" id="animationText"></div>
+        </div>
+
+        <div class="scoring-buttons">
+            <button class="scoring-button zero-button" onclick="addZero()">
+                <span class="button-icon">0</span>
+                <span>0 Runs</span>
+            </button>
+            <button class="scoring-button run-button" onclick="addRun(1)">
+                <span class="button-icon">1</span>
+                <span>1 Run</span>
+            </button>
+            <button class="scoring-button run-button" onclick="addRun(2)">
+                <span class="button-icon">2</span>
+                <span>2 Runs</span>
+            </button>
+            <button class="scoring-button four-button" onclick="addFour()">
+                <span class="button-icon">4</span>
+                <span>FOUR</span>
+            </button>
+            <button class="scoring-button six-button" onclick="addSix()">
+                <span class="button-icon">6</span>
+                <span>SIX</span>
+            </button>
+            <button class="scoring-button wicket-button" onclick="addWicket()">
+                <span class="button-icon"><i class="fas fa-times"></i></span>
+                <span>WICKET</span>
+            </button>
+            <button class="scoring-button wide-button" onclick="addExtra()">
+                <span class="button-icon">WD</span>
+                <span>WIDE</span>
+            </button>
+
+            <button class="scoring-button reset-button" onclick="resetScore()">
+                <span class="button-icon"><i class="fas fa-redo"></i></span>
+                <span>Reset Score</span>
+            </button>
+        </div>
+
+        <div class="score-history">
+            <h2>Current Over</h2>
+            <div class="balls-container">
+                <ul id="ballsList"></ul>
+            </div>
+        </div>
+
+        <!-- <div class="instructions">
+            <p>Swipe left/right on the over display to see all balls</p>
+        </div> -->
+    </div>
+
+    <script>
+        // Initialize score variables
+        let runs = 0;
+        let wickets = 0;
+        let balls = 0;
+        let overs = 0;
+        let currentOver = [];
+        let previousOvers = [];
+
+        // DOM elements
+        const runsElement = document.getElementById('runs');
+        const wicketsElement = document.getElementById('wickets');
+        const oversElement = document.getElementById('overs');
+        const ballsList = document.getElementById('ballsList');
+        const ball = document.getElementById('ball');
+        const scoreElement = document.getElementById('runs');
+        const animationText = document.getElementById('animationText');
+
+        // Update the score display
+        function updateScore() {
+            runsElement.textContent = runs;
+            wicketsElement.textContent = wickets;
+            // Correct over display: balls count from 0 to 5, then reset
+            oversElement.textContent = `${overs}.${balls}`;
+        }
+
+        // Add zero runs (dot ball)
+        function addZero() {
+            currentOver.push(0);
+            updateBallList('•');
+            incrementBalls();
+            updateScore();
+            animateDotBall();
+        }
+
+        // Add runs to the score
+        function addRun(runCount) {
+            runs += runCount;
+            currentOver.push(runCount);
+            updateBallList(runCount);
+            incrementBalls();
+            updateScore();
+            animateRun();
+        }
+
+        // Add a four
+        function addFour() {
+            runs += 4;
+            currentOver.push(4);
+            updateBallList('4');
+            incrementBalls();
+            updateScore();
+            animateFour();
+        }
+
+        // Add a six
+        function addSix() {
+            runs += 6;
+            currentOver.push(6);
+            updateBallList('6');
+            incrementBalls();
+            updateScore();
+            animateSix();
+        }
+
+        // Add a wicket
+        function addWicket() {
+            if (wickets < 10) {
+                wickets++;
+                currentOver.push('W');
+                updateBallList('W');
+                incrementBalls();
+                updateScore();
+                animateWicket();
+            } else {
+                alert("All out! Cannot add more wickets.");
+            }
+        }
+
+        // Add an extra (wide)
+        function addExtra() {
+            runs += 1;
+            currentOver.push('WD');
+            updateBallList('WD');
+            updateScore();
+            animateExtra();
+            // Note: Wides don't count as legal balls, so we don't increment balls count
+        }
+
+        // Reset the score
+        function resetScore() {
+            runs = 0;
+            wickets = 0;
+            balls = 0;
+            overs = 0;
+            currentOver = [];
+            previousOvers = [];
+            updateScore();
+            ballsList.innerHTML = '';
+        }
+
+        // Update the ball list
+        function updateBallList(value) {
+            const li = document.createElement('li');
+            li.textContent = value;
+
+            // Add different colors based on value
+            if (value === 0 || value === '•') {
+                li.style.background = 'linear-gradient(135deg, #607D8B, #455A64)';
+            } else if (value === 4 || value === '4') {
+                li.style.background = 'linear-gradient(135deg, #2196F3, #0D47A1)';
+            } else if (value === 6 || value === '6') {
+                li.style.background = 'linear-gradient(135deg, #9C27B0, #4A148C)';
+            } else if (value === 'W') {
+                li.style.background = 'linear-gradient(135deg, #F44336, #B71C1C)';
+            } else if (value === 'WD') {
+                li.style.background = 'linear-gradient(135deg, #FF9800, #E65100)';
+            } else {
+                li.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
+            }
+
+            ballsList.appendChild(li);
+            // REMOVED the auto-scroll to prevent page jumping
+            // li.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+        }
+
+        // Increment ball count - FIXED LOGIC
+        function incrementBalls() {
+            // When we reach 6 balls, reset for a new over
+            if (balls === 5) {
+                // Save current over to previous overs
+                previousOvers.push([...currentOver]);
+
+                // Add over separator
+                const separator = document.createElement('li');
+                separator.textContent = '|';
+                separator.className = 'over-separator';
+                ballsList.appendChild(separator);
+
+                // Reset for new over
+                currentOver = [];
+                balls = 0;
+                overs++;
+            } else {
+                balls++;
+            }
+        }
+
+        // Animation functions
+        function animateDotBall() {
+            scoreElement.classList.remove('four-animation', 'six-animation', 'wicket-animation');
+            void scoreElement.offsetWidth; // Trigger reflow
+            scoreElement.style.animation = 'dotBallAnimation 0.5s ease';
+            setTimeout(() => {
+                scoreElement.style.animation = '';
+            }, 500);
+        }
+
+        function animateRun() {
+            scoreElement.classList.remove('four-animation', 'six-animation', 'wicket-animation');
+            void scoreElement.offsetWidth; // Trigger reflow
+            scoreElement.classList.add('four-animation');
+            setTimeout(() => {
+                scoreElement.classList.remove('four-animation');
+            }, 1500);
+        }
+
+        function animateFour() {
+            scoreElement.classList.remove('four-animation', 'six-animation', 'wicket-animation');
+            void scoreElement.offsetWidth;
+            scoreElement.classList.add('four-animation');
+
+            // Show FOUR animation text
+            animationText.textContent = "YETHU 4ha!";
+            animationText.style.color = "#2196F3";
+            animationText.style.display = "block";
+            animationText.style.animation = "fadeOut 3s forwards";
+
+            // Ball animation
+            ball.style.display = 'block';
+            ball.style.animation = 'none';
+            void ball.offsetWidth;
+            ball.style.animation = 'ballAnimation 1.5s forwards';
+
+            setTimeout(() => {
+                scoreElement.classList.remove('four-animation');
+                ball.style.display = 'none';
+                animationText.style.display = "none";
+                animationText.style.animation = "none";
+            }, 2000);
+        }
+
+        function animateSix() {
+            scoreElement.classList.remove('four-animation', 'six-animation', 'wicket-animation');
+            void scoreElement.offsetWidth;
+            scoreElement.classList.add('six-animation');
+
+            // Show SIX animation text
+            animationText.textContent = "VAZHTHUKAL!";
+            animationText.style.color = "#9C27B0";
+            animationText.style.display = "block";
+            animationText.style.animation = "fadeOut 3s forwards";
+
+            // Ball animation
+            ball.style.display = 'block';
+            ball.style.animation = 'none';
+            void ball.offsetWidth;
+            ball.style.animation = 'ballAnimation 1.5s forwards';
+
+            setTimeout(() => {
+                scoreElement.classList.remove('six-animation');
+                ball.style.display = 'none';
+                animationText.style.display = "none";
+                animationText.style.animation = "none";
+            }, 2000);
+        }
+
+        function animateWicket() {
+            scoreElement.classList.remove('four-animation', 'six-animation', 'wicket-animation');
+            void scoreElement.offsetWidth;
+            scoreElement.classList.add('wicket-animation');
+
+            // Show WICKET animation text
+            animationText.textContent = "OH MY GOD!";
+            animationText.style.color = "#F44336";
+            animationText.style.display = "block";
+            animationText.style.animation = "fadeOut 3s forwards";
+
+            setTimeout(() => {
+                scoreElement.classList.remove('wicket-animation');
+                animationText.style.display = "none";
+                animationText.style.animation = "none";
+            }, 2000);
+        }
+
+        function animateExtra() {
+            scoreElement.classList.remove('four-animation', 'six-animation', 'wicket-animation');
+            void scoreElement.offsetWidth;
+            scoreElement.classList.add('four-animation');
+
+            // Show WIDE animation text
+            animationText.textContent = "MAGIZHCHI!";
+            animationText.style.color = "#FF9800";
+            animationText.style.display = "block";
+            animationText.style.animation = "fadeOut 3s forwards";
+
+            setTimeout(() => {
+                scoreElement.classList.remove('four-animation');
+                animationText.style.display = "none";
+                animationText.style.animation = "none";
+            }, 1500);
+        }
+
+        // Initialize the score display
+        updateScore();
+    </script>
+</body>
+
+</html>
